@@ -1,17 +1,18 @@
 # ⚕ MIRA — Medical Intelligence Robotic Automation
 
-A health prediction application built with Python and Streamlit that uses the **Anthropic Claude API** to generate AI-powered health risk assessments from patient blood test results.
+A health prediction application built with Python and Streamlit that uses a **Random Forest ML model** to generate health risk assessments from patient blood test results.
 
 ---
 
 ## Features
 
 - **Full CRUD** — Create, Read, Update, and Delete patient records
-- **AI Health Prediction** — Calls the Claude API to generate a clinical risk assessment from Glucose, Haemoglobin, and Cholesterol values
+- **Search Patient** — Search records by name or email address
+- **ML Health Prediction** — Uses a scikit-learn Random Forest classifier to predict health risk from Glucose, Haemoglobin, and Cholesterol values
 - **Input Validation** — Validates email format, date of birth, and numeric blood test values
-- **Dashboard** — Summary KPIs (average glucose, haemoglobin, cholesterol) plus a full patient table
+- **Dashboard** — Summary KPIs (total patients, average glucose, haemoglobin, cholesterol) plus a full patient table
 - **Persistent Storage** — SQLite database (`patients.db`)
-- **Professional UI** — Dark clinical theme with a responsive layout
+- **Clean UI** — Simple, responsive Streamlit interface
 
 ---
 
@@ -22,7 +23,23 @@ A health prediction application built with Python and Streamlit that uses the **
 | Frontend | Streamlit | Rapid, Python-native UI with minimal boilerplate |
 | Backend | Python 3.10+ | Clean, readable, widely used in ML/AI pipelines |
 | Database | SQLite | Zero-config persistent storage, ideal for local/prototype apps |
-| AI API | Anthropic Claude (`claude-sonnet-4-20250514`) | State-of-the-art reasoning for clinical text generation |
+| ML Model | scikit-learn Random Forest | Lightweight, interpretable, runs fully offline with no API key required |
+
+---
+
+## ML Model
+
+The prediction model is a **Random Forest classifier** trained on synthetic clinical data based on standard medical reference ranges:
+
+| Condition | Criteria |
+|-----------|----------|
+| Normal | Glucose 70–99, Haemoglobin 12–17.5, Cholesterol <200 |
+| Diabetes Risk | Glucose > 126 |
+| Anaemia Risk | Haemoglobin < 12 |
+| Cardiovascular Risk | Cholesterol > 240 |
+| Multiple Risks | Combination of the above |
+
+The model is trained at application startup and requires no external API or internet connection.
 
 ---
 
@@ -31,25 +48,22 @@ A health prediction application built with Python and Streamlit that uses the **
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/yourusername/mira-health-app.git
+git clone https://github.com/kirubia/mira-health-app.git
 cd mira-health-app
 ```
 
-### 2. Install dependencies
+### 2. Create a virtual environment
+
+```bash
+python -m venv venv
+venv\Scripts\activate
+```
+
+### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
-
-### 3. Configure your API key
-
-Create a `.env` file in the project root:
-
-```
-ANTHROPIC_API_KEY=your_api_key_here
-```
-
-Get a free API key at [console.anthropic.com](https://console.anthropic.com).
 
 ### 4. Run the app
 
@@ -67,34 +81,17 @@ Visit `http://localhost:8501` in your browser.
 mira-health-app/
 ├── app.py           # Main Streamlit application (UI + routing)
 ├── database.py      # SQLite CRUD operations
-├── predictor.py     # Anthropic Claude API integration
+├── predictor.py     # Random Forest ML model and prediction logic
 ├── patients.db      # SQLite database (auto-created on first run)
 ├── requirements.txt # Python dependencies
-├── .env             # API key (NOT committed to Git)
 └── README.md
 ```
 
 ---
 
-## AI Integration
-
-`predictor.py` sends the patient's blood values to the Claude API with a structured clinical prompt:
-
-```python
-client.messages.create(
-    model="claude-sonnet-4-20250514",
-    max_tokens=300,
-    messages=[{"role": "user", "content": prompt}]
-)
-```
-
-The model returns a 2–3 sentence risk assessment covering potential indicators for diabetes, anaemia, or cardiovascular risk.
-
----
-
 ## Challenges
 
-- **AI response consistency** — Medical prompts needed to be precise to avoid vague outputs. Solved by including reference ranges directly in the prompt.
+- **External API limitations** — External AI APIs either had quota limits or were blocked on the network, so a local ML model using scikit-learn was implemented instead, which runs fully offline.
 - **SQLite thread safety** — Streamlit runs multiple threads; resolved with `check_same_thread=False`.
 - **Edit pre-population** — Loading existing date values into Streamlit's `date_input` required explicit `datetime.strptime` conversion.
 
@@ -102,11 +99,11 @@ The model returns a 2–3 sentence risk assessment covering potential indicators
 
 ## Security
 
-- API keys are stored in `.env` and loaded via `python-dotenv`
-- `.env` and `patients.db` are excluded from Git via `.gitignore`
+- No API keys or sensitive configuration values are committed to this repository
+- `patients.db` is excluded from Git via `.gitignore`
 
 ---
 
 ## License
 
-MIT"# mira-health-app" 
+MIT
